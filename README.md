@@ -14,7 +14,8 @@ A clean, full-screen, zero-dependency timer suite that runs directly in the brow
 ## Customization (saved in `localStorage`)
 - **Size slider** (`50%`–`240%`) at the bottom dock to fill the entire screen
 - **Dark / White theme** toggle (`T`)
-- **Accent colors** (Blue, Red, Green, Amber, Violet)
+- **Accent colors** (Blue, Red, Green, Amber, Violet, or **No color** to hide the minute progress ring)
+- **Display size** slider plus double-click / double-tap the percentage to type a value (`50%`–`240%`)
 - **Ring toggle** (`V`) and **Sound alert toggle**
 
 ## Shortcuts

@@ -3,8 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Timer</title>
-  <meta name="description" content="Full-screen customizable stopwatch, countdown, visual timer, pomodoro, interval, random timer, and clock." />
+  <title>Timer — Free Stopwatch, Countdown, Pomodoro &amp; Visual Timer Online</title>
+  <meta name="description" content="Free full-screen web timer with stopwatch (hundredths &amp; laps), countdown, visual disc timer, pomodoro, work/rest intervals, random surprise timer, and clock. Dark/light theme, adjustable size, no install." />
+  <link rel="canonical" href="https://timer.andrewheim.dev/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Andrew Heim" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://timer.andrewheim.dev/" />
+  <meta property="og:title" content="Timer — Free Stopwatch, Countdown, Pomodoro &amp; Visual Timer" />
+  <meta property="og:description" content="Full-screen browser timer: stopwatch, countdown, visual timer, pomodoro, intervals, random mode, and clock. Customizable size, themes, and alerts—works on mobile." />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Timer" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Timer — Free Stopwatch, Countdown, Pomodoro &amp; Visual Timer" />
+  <meta name="twitter:description" content="Full-screen browser timer with stopwatch, countdown, visual timer, pomodoro, intervals, random mode, and clock." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Timer",
+    "url": "https://timer.andrewheim.dev/",
+    "description": "Free online timer with stopwatch, countdown, visual timer, pomodoro, interval training, random countdown, and clock modes. Runs in the browser with customizable display size and dark or light theme.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Stopwatch with laps and hundredths",
+      "Countdown with presets",
+      "Visual shrinking disc timer",
+      "Pomodoro focus and break cycles",
+      "Work/rest interval rounds",
+      "Random countdown with optional hidden time",
+      "12-hour and 24-hour clock"
+    ]
+  }
+  </script>
   <style>
     :root {
       --scale: 1;
@@ -23,6 +61,7 @@
     html[data-accent="green"]  { --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.16);  --accent-hover: #16a34a; }
     html[data-accent="amber"]  { --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.16); --accent-hover: #d97706; }
     html[data-accent="violet"] { --accent: #8b5cf6; --accent-soft: rgba(139, 92, 246, 0.16); --accent-hover: #7c3aed; }
+    html[data-accent="none"]  { --accent: #94a3b8; --accent-soft: rgba(148, 163, 184, 0.14); --accent-hover: #64748b; }
 
     html[data-theme="dark"] {
       --bg: #0b0d12;
@@ -62,6 +101,7 @@
       height: 100%;
       width: 100%;
       overflow: hidden;
+      overflow-x: clip;
       background: var(--bg);
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -164,6 +204,7 @@
     }
     .icon-btn:hover { background: var(--surface-hover); }
     .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
     .icon-btn.is-off { color: var(--fg-muted); opacity: 0.65; }
     .icon-btn svg { width: 17px; height: 17px; }
 
@@ -537,10 +578,52 @@
       cursor: pointer;
     }
     .size-value {
-      min-width: 38px;
-      text-align: right;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 10px 8px;
+      margin: -10px -4px;
+      text-align: center;
       color: var(--fg);
       font-variant-numeric: tabular-nums;
+      border-radius: 10px;
+      cursor: text;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .size-value:hover { background: var(--surface-hover); }
+    .size-value.is-editing {
+      padding: 0;
+      margin: -10px -4px;
+      background: var(--surface-strong);
+      border-color: var(--accent);
+    }
+    .size-value-input {
+      width: 52px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      outline: none;
+    }
+
+    .seo-content {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .dock-divider {
@@ -555,12 +638,19 @@
       gap: 7px;
     }
     .accent-dot {
+      position: relative;
       width: 16px;
       height: 16px;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
+      flex-shrink: 0;
       transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .accent-dot::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
     }
     .accent-dot:hover { transform: scale(1.18); }
     .accent-dot.active { border-color: var(--fg); transform: scale(1.15); }
@@ -569,6 +659,22 @@
     .accent-dot[data-color="green"]  { background: #22c55e; }
     .accent-dot[data-color="amber"]  { background: #f59e0b; }
     .accent-dot[data-color="violet"] { background: #8b5cf6; }
+    .accent-dot[data-color="none"] {
+      background: var(--disc-track);
+      border: 2px solid var(--border);
+    }
+    .accent-dot[data-color="none"]::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18px;
+      height: 2px;
+      background: var(--fg-muted);
+      transform: translate(-50%, -50%) rotate(-45deg);
+      border-radius: 1px;
+      pointer-events: none;
+    }
 
     /* Done flash animation */
     @keyframes flashBg {
@@ -580,16 +686,54 @@
     }
 
     @media (max-width: 640px) {
-      .topbar { gap: 6px; }
-      .tabs { max-width: calc(100vw - 140px); }
-      .tab { padding: 6px 10px; font-size: 12px; }
-      .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
-      .bottom-dock { gap: 10px; padding: 8px 12px; }
-      .accent-dot { width: 14px; height: 14px; }
+      .topbar { gap: 6px; flex-wrap: wrap; justify-content: center; }
+      .tabs { max-width: 100%; flex: 1 1 100%; order: 2; justify-content: flex-start; }
+      .toolbar { order: 1; margin-left: auto; }
+      .tab { padding: 8px 12px; font-size: 12px; min-height: 44px; }
+      .icon-btn { width: 44px; height: 44px; border-radius: 12px; }
+      .stage { padding: 88px 16px 120px; }
+      .bottom-dock {
+        gap: 8px;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: calc(100vw - 20px);
+        max-width: calc(100vw - 20px);
+      }
+      .size-control { flex: 1 1 100%; justify-content: center; }
+      .size-control input[type="range"] { flex: 1; max-width: none; }
+      .dock-divider { display: none; }
+      .accents { flex-wrap: wrap; justify-content: center; padding: 2px 0; }
+      .accent-dot { width: 18px; height: 18px; }
+      .btn { min-height: 48px; min-width: 100px; padding: 0 20px; }
+      .btn-primary { min-width: 132px; }
+      .chip { min-height: 40px; padding: 8px 14px; }
+      .field-group { min-height: 40px; flex-wrap: wrap; justify-content: center; }
+      .mode-options { gap: 10px; padding: 0 4px; }
     }
   </style>
 </head>
 <body>
+  <div class="seo-content">
+    <h1>Free Online Timer — Stopwatch, Countdown, Pomodoro &amp; More</h1>
+    <p>
+      Use this browser-based timer in full screen: a precise stopwatch with laps and hundredths,
+      a countdown with quick presets, a visual shrinking disc timer, pomodoro focus and break cycles,
+      customizable work and rest intervals, a random surprise countdown, and a large local clock.
+      Adjust display size, pick light or dark theme, toggle sound alerts, and use keyboard shortcuts.
+      No download or account required; settings are saved on your device.
+    </p>
+    <h2>Timer modes</h2>
+    <ul>
+      <li>Stopwatch — track elapsed time with lap splits</li>
+      <li>Countdown — set minutes and seconds with preset chips</li>
+      <li>Visual — color wedge shows remaining time on a disc</li>
+      <li>Pomodoro — rotating focus, short break, and long break phases</li>
+      <li>Interval — repeat work and rest rounds</li>
+      <li>Random — countdown length picked randomly within your min and max</li>
+      <li>Clock — live 12-hour or 24-hour time with date</li>
+    </ul>
+  </div>
   <main class="app" id="app" data-mode="stopwatch">
     <!-- Subtle sweep ring behind numeric timers -->
     <div class="ring-wrap" aria-hidden="true">
@@ -691,15 +835,16 @@
         <span>A</span>
         <input type="range" id="sizeSlider" min="0.5" max="2.4" step="0.05" value="1" aria-label="Display size" />
         <span style="font-size:16px; color:var(--fg)">A</span>
-        <span class="size-value" id="sizeValue">100%</span>
+        <span class="size-value" id="sizeValue" role="button" tabindex="0" title="Double-click to type a percentage (50–240%)" aria-label="Display size 100 percent. Double-click or double-tap to edit.">100%</span>
       </div>
       <div class="dock-divider"></div>
       <div class="accents" id="accents" aria-label="Accent color">
-        <button class="accent-dot active" data-color="blue" title="Blue"></button>
-        <button class="accent-dot" data-color="red" title="Red"></button>
-        <button class="accent-dot" data-color="green" title="Green"></button>
-        <button class="accent-dot" data-color="amber" title="Amber"></button>
-        <button class="accent-dot" data-color="violet" title="Violet"></button>
+        <button type="button" class="accent-dot active" data-color="blue" title="Blue accent" aria-label="Blue accent"></button>
+        <button type="button" class="accent-dot" data-color="red" title="Red accent" aria-label="Red accent"></button>
+        <button type="button" class="accent-dot" data-color="green" title="Green accent" aria-label="Green accent"></button>
+        <button type="button" class="accent-dot" data-color="amber" title="Amber accent" aria-label="Amber accent"></button>
+        <button type="button" class="accent-dot" data-color="violet" title="Violet accent" aria-label="Violet accent"></button>
+        <button type="button" class="accent-dot" data-color="none" title="No color — hide progress ring" aria-label="No color, hide progress ring"></button>
       </div>
     </footer>
   </main>
@@ -886,16 +1031,127 @@
         ringProgress.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - f)}`;
       }
 
+      const SCALE_MIN = 0.5;
+      const SCALE_MAX = 2.4;
+      let sizeEditInput = null;
+      let sizeEditRevert = null;
+      let lastSizeTapMs = 0;
+
+      function updateSizeValueLabel() {
+        if (sizeEditInput) return;
+        const pct = Math.round(settings.scale * 100);
+        sizeValue.textContent = `${pct}%`;
+        sizeValue.setAttribute('aria-label', `Display size ${pct} percent. Double-click or double-tap to edit.`);
+      }
+
+      function setDisplayScale(scale) {
+        settings.scale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, scale));
+        document.documentElement.style.setProperty('--scale', settings.scale);
+        sizeSlider.value = settings.scale;
+        updateSizeValueLabel();
+        saveSettings();
+      }
+
+      function parsePercentInput(raw) {
+        const cleaned = String(raw).trim().replace(/%/g, '');
+        if (!cleaned) return null;
+        const n = Number(cleaned);
+        if (!Number.isFinite(n)) return null;
+        return n / 100;
+      }
+
+      function cancelSizeEdit() {
+        if (!sizeEditInput) return;
+        if (sizeEditRevert !== null) {
+          settings.scale = sizeEditRevert;
+          document.documentElement.style.setProperty('--scale', settings.scale);
+          sizeSlider.value = settings.scale;
+        }
+        sizeEditInput.remove();
+        sizeEditInput = null;
+        sizeEditRevert = null;
+        sizeValue.classList.remove('is-editing');
+        sizeValue.style.display = '';
+        updateSizeValueLabel();
+      }
+
+      function commitSizeEdit() {
+        if (!sizeEditInput) return;
+        const parsed = parsePercentInput(sizeEditInput.value);
+        const revertScale = sizeEditRevert;
+        sizeEditInput.remove();
+        sizeEditInput = null;
+        sizeEditRevert = null;
+        sizeValue.classList.remove('is-editing');
+        sizeValue.style.display = '';
+        if (parsed === null || parsed < SCALE_MIN || parsed > SCALE_MAX) {
+          if (revertScale !== null) {
+            settings.scale = revertScale;
+            document.documentElement.style.setProperty('--scale', settings.scale);
+            sizeSlider.value = settings.scale;
+          }
+          updateSizeValueLabel();
+          return;
+        }
+        setDisplayScale(parsed);
+      }
+
+      function beginSizeEdit() {
+        if (sizeEditInput) return;
+        sizeEditRevert = settings.scale;
+        sizeValue.classList.add('is-editing');
+        sizeValue.style.display = 'none';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'decimal';
+        input.className = 'size-value-input';
+        input.value = String(Math.round(settings.scale * 100));
+        input.setAttribute('aria-label', 'Type display size as a percentage from 50 to 240');
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        sizeEditInput = input;
+        sizeValue.parentElement.appendChild(input);
+        input.focus();
+        input.select();
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            cancelSizeEdit();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            commitSizeEdit();
+          }
+        });
+        input.addEventListener('blur', () => {
+          cancelSizeEdit();
+        });
+      }
+
+      function handleSizeValueActivate() {
+        const now = Date.now();
+        if (now - lastSizeTapMs < 360) {
+          lastSizeTapMs = 0;
+          beginSizeEdit();
+        } else {
+          lastSizeTapMs = now;
+        }
+      }
+
       // Apply persisted visual preferences
       function applyPreferences() {
         document.documentElement.setAttribute('data-theme', settings.theme);
         document.documentElement.setAttribute('data-accent', settings.accent);
         document.documentElement.style.setProperty('--scale', settings.scale);
         sizeSlider.value = settings.scale;
-        sizeValue.textContent = `${Math.round(settings.scale * 100)}%`;
+        updateSizeValueLabel();
 
-        app.classList.toggle('no-ring', !settings.showRing);
-        ringBtn.classList.toggle('is-off', !settings.showRing);
+        const ringVisible = settings.showRing && settings.accent !== 'none';
+        app.classList.toggle('no-ring', !ringVisible);
+        ringBtn.classList.toggle('is-off', !settings.showRing || settings.accent === 'none');
+        ringBtn.disabled = settings.accent === 'none';
+        ringBtn.title = settings.accent === 'none'
+          ? 'Ring hidden (No color selected)'
+          : 'Toggle ring (V)';
         soundBtn.classList.toggle('is-off', !settings.sound);
 
         accentsEl.querySelectorAll('.accent-dot').forEach((dot) => {
@@ -1459,10 +1715,24 @@
       resetBtn.addEventListener('click', resetMode);
 
       sizeSlider.addEventListener('input', () => {
-        settings.scale = parseFloat(sizeSlider.value);
-        document.documentElement.style.setProperty('--scale', settings.scale);
-        sizeValue.textContent = `${Math.round(settings.scale * 100)}%`;
-        saveSettings();
+        setDisplayScale(parseFloat(sizeSlider.value));
+      });
+
+      sizeValue.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        beginSizeEdit();
+      });
+      sizeValue.addEventListener('click', (e) => {
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+          e.stopPropagation();
+          handleSizeValueActivate();
+        }
+      });
+      sizeValue.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          beginSizeEdit();
+        }
       });
 
       accentsEl.addEventListener('click', (e) => {
